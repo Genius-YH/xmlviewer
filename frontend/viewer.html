@@ -91,14 +91,23 @@
     </div>
   </div>
 </div>
+<style>
+  #tree-container { font-size: 1.05rem; line-height: 1.6; }
+  #tree-container .tree-row { padding: 6px 10px; border-radius: 6px; border: 1px solid transparent; transition: background 0.15s, border-color 0.15s; }
+  #tree-container .tree-row:hover { background: #f0f4ff; border-color: #c2d2ff; }
+  #tree-container .tree-root { min-height: 320px; }
+  #tree-container .btn-register { font-size: 0.72rem; padding: 2px 8px; line-height: 1.3; min-width: 44px; }
+  #tree-container details > summary { cursor: pointer; user-select: none; }
+  #tree-container .tree-xpath { font-size: 0.78rem; }
+</style>
 <div class="row">
-  <div class="col-md-6">
-    <div class="card"><div class="card-header"><h5 class="mb-0">트리 뷰 <small class="text-muted fw-normal">(노드 클릭 시 모니터링 등록 가능)</small></h5></div>
-      <div class="card-body" id="tree-container"><span class="text-muted">파일을 선택하세요.</span></div></div>
+  <div class="col-lg-8">
+    <div class="card"><div class="card-header d-flex justify-content-between align-items-center"><h5 class="mb-0">트리 뷰 <small class="text-muted fw-normal">(펼치기/접기는 노드 클릭, 등록은 우측 버튼)</small></h5><span class="badge bg-label-primary">클릭: 펼치기/접기 &nbsp;|&nbsp; 등록 버튼: 전체 수집</span></div>
+      <div class="card-body" id="tree-container" style="min-height: 380px;"><span class="text-muted">파일을 선택하세요.</span></div></div>
   </div>
-  <div class="col-md-6">
+  <div class="col-lg-4">
     <div class="card"><div class="card-header"><h5 class="mb-0">Pretty Print</h5></div>
-      <div class="card-body"><pre class="bg-light p-3 rounded" id="raw-view" style="max-height:60vh;overflow:auto;">파일을 선택하세요.</pre></div></div>
+      <div class="card-body"><pre class="bg-light p-3 rounded" id="raw-view" style="max-height:70vh;overflow:auto;">파일을 선택하세요.</pre></div></div>
   </div>
 </div>
 <div class="modal fade" id="registerModal" tabindex="-1">

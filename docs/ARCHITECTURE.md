@@ -108,7 +108,7 @@ frontend/
     js/
      app.js:1            api(path,options) fetch 헬퍼(JSON/204), escapeHtml, showToast(Bootstrap toast), fmtTime, setActiveNav
      dashboard.js:1      loadDashboard() — GET monitors/servers 병렬 → 표 렌더 → 토글 PATCH/수집 POST/삭제
-     viewer.js:1         loadServers→loadFiles→loadFileDetail(tree/raw), renderTree(details/summary + 우측 등록 버튼, summary 클릭은 펼치기/접기), openRegisterModal→POST monitors
+     viewer.js:1         loadServers→loadFiles→loadFileDetail(tree/raw), renderTree(큰 트리 8:4 레이아웃, details/summary 펼치기/접기 + 노드 옆 작은 등록 버튼, hover 하이라이트), openRegisterModal→POST monitors
      ftp-settings.js:1   loadServers→테이블, 모달 CRUD, test_connection POST → 토스트
      charts.js:1         loadServers→GET batch series→ApexCharts line(시간 x축, 값 y축, 비수치는 1로 대체)
   index.html            대시보드 — monitors-tbody 표
