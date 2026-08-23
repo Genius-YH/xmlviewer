@@ -1,0 +1,40 @@
+# Draft: xmlviewer-ftp-monitor
+
+## Status: interviewing
+
+## Request (verbatim summary)
+Web에서 XML 파일을 파싱해서 쉽게 볼 수 있는 Web 구현.
+- 파일은 FTP로 수집
+- FTP 위치는 별도 페이지에서 설정 가능
+- 파싱 결과 항목 중 특정 값(path)을 주기적으로 수집/모니터링하도록 등록 가능
+
+## Classification
+- Size: Architecture-scale (greenfield, 5+ modules: FTP collector, parser/viewer API, scheduler, storage, frontend x3 pages)
+- Intent: CLEAR (outcome specified; open items = tech-stack owner-decisions)
+- Repo: EMPTY (greenfield) at /home/genius/xmlviewer — no internal conventions to explore.
+
+## Components ledger (topology lock — proposed)
+| id | Component | Outcome | Status |
+|----|-----------|---------|--------|
+| C1 | FTP 수집기 (poller/downloader) | 설정된 FTP 위치에서 주기적으로 XML 파일 다운로드/갱신 | proposed |
+| C2 | XML 뷰어 백엔드 API | 파일 목록/내용 조회, XPath 탐색 지원 | proposed |
+| C3 | 웹 프론트엔드 | XML 뷰어 페이지 + FTP 설정 페이지 + 모니터링 등록/대시보드 | proposed |
+| C4 | 모니터링 스케줄러 | 등록된 XPath 값을 주기적으로 추출해 시계열 저장 | proposed |
+| C5 | 저장소 | FTP 설정 / 모니터링 등록 / 수집값 영속화 | proposed |
+
+## Owner-decision forks (ANSWERED 2026-08-23)
+1. Backend stack: **Python FastAPI + React(Vite) SPA** ✓
+2. Monitoring visualization: **대시보드=표 중심 / 별도 차트 페이지=FTP서버별 차트** ✓
+3. Protocol range: **FTP + FTPS** ✓
+
+## Adopted defaults (no question unless vetoed)
+- DB: SQLite (단일 바이너리, 내부 도구 규모 적합)
+- Auth: 없음 (내부 도구 가정)
+- 수집 주기: 전역 폴링 주기 + 모니터링 항목별 개별 주기 설정 가능
+- Test strategy: tests-after (핵심 로직: FTP 클라이언트, XPath 추출, 스케줄러)
+- 대용량 XML: 트리 지연 로딩 + 접기 지원
+
+## Gate
+- status: awaiting-approval (2026-08-23)
+- Pending action: write .omo/plans/xmlviewer-ftp-monitor.md
+- Approach: FastAPI(+SQLAlchemy+SQLite, APScheduler, ftplib/FTP_TLS) 백엔드 + React/Vite 프론트(뷰어·설정·모니터링 3페이지), Recharts 차트

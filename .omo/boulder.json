@@ -1,0 +1,14 @@
+{
+  "schema_version": 2,
+  "active_work_id": "xmlviewer-ftp-monitor",
+  "works": {
+    "xmlviewer-ftp-monitor": {
+      "work_id": "xmlviewer-ftp-monitor",
+      "active_plan": ".omo/plans/xmlviewer-ftp-monitor.md",
+      "plan_name": "xmlviewer-ftp-monitor",
+      "session_ids": ["codex:opencode-main"],
+      "status": "active",
+      "worktree_path": null
+    }
+  }
+}
