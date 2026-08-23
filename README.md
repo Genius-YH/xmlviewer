@@ -4,6 +4,8 @@ FTP 서버에서 XML 파일을 주기적으로 수집해 웹에서 트리 형태
 
 UI는 **Sneat Bootstrap 5** 무료 관리자 템플릿을 사용했습니다.
 
+> **추가 문서**: Air-gap 수정용 상세 문서는 `docs/` 참조 — `ARCHITECTURE.md`(구조/데이터 흐름), `DEVELOPMENT_GUIDE.md`(수정 레시피/API 레퍼런스), `AIRGAP_DOCKER_GUIDE.md`(Python 3.12 Docker 오프라인 빌드)
+
 ## 스택
 
 - Backend: Python 3.12+ / FastAPI / SQLAlchemy 2 + SQLite / lxml(XXE 방지) / APScheduler / `uv` 패키지 관리
