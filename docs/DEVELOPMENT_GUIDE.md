@@ -55,9 +55,10 @@ def file_count(server_id: int = Query(...), db: Session = Depends(get_db)):
 ### 2.5 XPath/트리 동작
 
 - 파서: `backend/app/services/xml_service.py:8` `_safe_parser()` — `resolve_entities=False`, `no_network=True`로 XXE 차단. 절대 수정하지 말 것.
-- 절대 XPath: `absolute_xpath()` — `/server/metrics[1]/cpu[1]` 형식, 1-based. 뷰어 트리의 `data-xpath`와 동일.
-- 트리 렌더: `frontend/js/viewer.js:46` `renderTree()` — `details/summary` 중첩, `hasChildren`이면 `open`으로 기본 펼침. 10MB 초과 파일은 `frontend/js/viewer.js:72`에서 차단.
-- 값 평가: `evaluate_xpath()` — `Element` 결과는 `itertext()`로, 스칼라(`count()`, `string()`)는 문자열로 변환.
+- 절대 XPath: `absolute_xpath()` — `/server/metrics/cpu` 형식, **인덱스 없이** 해당 태그 전체를 선택. 특정 n번째가 아닌 해당 노드에 속한 모든 Unit/Block을 수집하기 위함. 뷰어 트리의 `data-xpath`와 동일.
+- 트리 렌더: `frontend/js/viewer.js:46` `renderTree()` — `details/summary`는 클릭 시 펼치기/접기, 우측 **등록** 버튼(`btn-register`) 클릭 시에만 모니터링 등록 모달. `hasChildren`이면 `open`으로 기본 펼침. 10MB 초과 파일은 `frontend/js/viewer.js:72`에서 차단.
+- 값 평가: `evaluate_xpath()` — `Element` 결과는 `itertext()`로, 스칼라(`count()`, `string()`)는 문자열로 변환. 인덱스 없는 XPath는 모든 매칭 노드의 값을 리스트로 반환.
+- 다건 수집: `backend/app/services/scheduler.py:69` `run_monitor_once()`는 모든 매칭값을 각각 `CollectedValue`로 저장하고, `last_value`는 단일이면 값, 복수면 JSON 배열로 저장.
 
 ## 3. API 레퍼런스
 

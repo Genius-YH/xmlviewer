@@ -36,8 +36,8 @@
 1. `poll_all_servers()`가 `active`한 `FtpServer`마다 `list_xml_files()` → `.xml`만 필터 → `download_file()`로 `backend/data/xml/<id>/`에 저장. 내용 `sha256`이 동일하면 스킵.
 2. 사용자가 `FTP 설정` 페이지에서 서버를 등록/수정 → `FtpServer` row 생성.
 3. `XML 뷰어`에서 서버→파일 선택 → `GET /api/files/{id}/tree`가 `xml_service.build_tree_json()`으로 트리를, `GET /raw`가 pretty-print를 반환.
-4. 트리 노드 클릭 → 절대 XPath(`xml_service.absolute_xpath()` 생성) → 모달에서 `POST /api/monitors`로 `MonitorItem` 등록.
-5. `scheduler`가 `MonitorItem`마다 `interval_seconds` 간격으로 최신 `XmlFile`에 `evaluate_xpath()` → `CollectedValue` 적재 + `last_value` 갱신.
+4. 트리 노드는 `details/summary`로 접기/펼치기, 우측 **등록** 버튼 클릭 → 인덱스 없는 절대 XPath(`xml_service.absolute_xpath()` — `/server/metrics/cpu` 형식, 모든 해당 노드 선택) → 모달에서 `POST /api/monitors`로 `MonitorItem` 등록. (특정 n번째가 아닌 해당 노드에 속한 모든 Unit/Block을 수집)
+5. `scheduler`가 `MonitorItem`마다 `interval_seconds` 간격으로 최신 `XmlFile`에 `evaluate_xpath()` → 모든 매칭값을 각각 `CollectedValue`로 적재 + `last_value` 갱신(단일이면 값, 복수면 JSON 배열).
 6. `대시보드`는 `GET /api/monitors` 표, `차트`는 `GET /api/servers/{id}/monitors/values` 배치 시계열을 ApexCharts로 렌더.
 
 ## 2. 기술 스택
@@ -89,8 +89,8 @@ backend/
     schemas.py:1        Pydantic v2 — ServerCreate/Update/Out, FileOut, TreeNode(재귀), MonitorCreate/Out, ValueOut, SeriesPoint/MonitorSeries
     services/
       ftp_service.py:1  FtpError, _connect(), local_xml_dir(), list_xml_files(), download_file()->(Path,bool), test_connection()->(bool,str)
-      xml_service.py:1  XmlServiceError, _safe_parser(), parse_bytes(), absolute_xpath(), build_tree_json(), pretty_print(), evaluate_xpath()
-      scheduler.py:1    poll_all_servers(), run_monitor_once()->str|None, refresh_monitors(), start_scheduler(), shutdown_scheduler()
+      xml_service.py:1  XmlServiceError, _safe_parser(), parse_bytes(), absolute_xpath() — 인덱스 없이 전체 선택, build_tree_json(), pretty_print(), evaluate_xpath()
+      scheduler.py:1    poll_all_servers(), run_monitor_once()->str|None — 모든 매칭값을 각각 CollectedValue로 저장, refresh_monitors(), start_scheduler(), shutdown_scheduler()
     api/
       servers.py:1      GET /api/servers, POST, PATCH(비밀번호 null이면 유지), DELETE(cascade), POST /test
       files.py:1        GET /?server_id=, GET /{id}/tree, GET /{id}/raw, GET /{id}/xpath?expr=
@@ -105,12 +105,12 @@ backend/
   scripts/seed_demo.py  로컬 FTP 2121 시딩 — FtpServer + XmlFile + MonitorItem 2건 + 과거 5포인트
 frontend/
   assets/               Sneat 빌드 결과물 — vendor/css/core.css, vendor/js/*, vendor/libs/apex-charts, css/demo.css, js/config.js·main.js
-  js/
-    app.js:1            api(path,options) fetch 헬퍼(JSON/204), escapeHtml, showToast(Bootstrap toast), fmtTime, setActiveNav
-    dashboard.js:1      loadDashboard() — GET monitors/servers 병렬 → 표 렌더 → 토글 PATCH/수집 POST/삭제
-    viewer.js:1         loadServers→loadFiles→loadFileDetail(tree/raw), renderTree(details/summary), openRegisterModal→POST monitors
-    ftp-settings.js:1   loadServers→테이블, 모달 CRUD, test_connection POST → 토스트
-    charts.js:1         loadServers→GET batch series→ApexCharts line(시간 x축, 값 y축, 비수치는 1로 대체)
+    js/
+     app.js:1            api(path,options) fetch 헬퍼(JSON/204), escapeHtml, showToast(Bootstrap toast), fmtTime, setActiveNav
+     dashboard.js:1      loadDashboard() — GET monitors/servers 병렬 → 표 렌더 → 토글 PATCH/수집 POST/삭제
+     viewer.js:1         loadServers→loadFiles→loadFileDetail(tree/raw), renderTree(details/summary + 우측 등록 버튼, summary 클릭은 펼치기/접기), openRegisterModal→POST monitors
+     ftp-settings.js:1   loadServers→테이블, 모달 CRUD, test_connection POST → 토스트
+     charts.js:1         loadServers→GET batch series→ApexCharts line(시간 x축, 값 y축, 비수치는 1로 대체)
   index.html            대시보드 — monitors-tbody 표
   viewer.html           뷰어 — server-select/file-select/tree-container/raw-view/registerModal
   ftp-settings.html     설정 — servers-table/serverModal
