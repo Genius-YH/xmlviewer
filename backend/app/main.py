@@ -14,7 +14,19 @@ FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     init_db()
+    try:
+        from app.services import scheduler as sched
+
+        sched.start_scheduler()
+    except Exception:
+        pass
     yield
+    try:
+        from app.services import scheduler as sched
+
+        sched.shutdown_scheduler()
+    except Exception:
+        pass
 
 
 app = FastAPI(title="XML Viewer", lifespan=lifespan)
