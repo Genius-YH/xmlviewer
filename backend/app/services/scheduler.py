@@ -103,17 +103,20 @@ def run_monitor_once(monitor) -> str | None:
             session.commit()
             return None
 
-        value = matches[0]
-        session.add(
-            CollectedValue(
-                monitor_id=monitor.id,
-                value_text=value,
-                source_file=source.remote_name,
+        import json
+
+        for value in matches:
+            session.add(
+                CollectedValue(
+                    monitor_id=monitor.id,
+                    value_text=value,
+                    source_file=source.remote_name,
+                )
             )
-        )
-        monitor.last_value = value
+        # 전체 수집을 반영: 단일이면 값 그대로, 복수면 JSON 배열로 저장해 Unit/Block 전체 확인 가능
+        monitor.last_value = matches[0] if len(matches) == 1 else json.dumps(matches, ensure_ascii=False)
         session.commit()
-        return value
+        return monitor.last_value
     finally:
         session.close()
 

@@ -52,14 +52,27 @@ function renderTree(node) {
     ? ` <span class="text-success">${escapeHtml(node.text)}</span>`
     : '';
   const inner = hasChildren
-    ? `<ul class="ps-3">${node.children.map(renderTree).join('')}</ul>`
+    ? `<ul class="ps-3 list-unstyled">${node.children.map(renderTree).join('')}</ul>`
     : '';
-  const openAttr = hasChildren ? ' open' : '';
-  return `<li><details${openAttr}><summary class="tree-summary" data-xpath="${escapeHtml(
-    node.xpath
-  )}" title="${escapeHtml(node.xpath)}"><span class="badge bg-label-primary">${
-    node.tag
-  }</span>${attrs}${text}</summary>${inner}</details></li>`;
+  const badge = `<span class="badge bg-label-primary">${node.tag}</span>`;
+  const xpath = escapeHtml(node.xpath);
+  if (hasChildren) {
+    return `<li class="mb-1">
+      <div class="d-flex align-items-center gap-2">
+        <details open class="flex-grow-1">
+          <summary class="tree-summary" title="${xpath}">${badge}${attrs}${text} <small class="text-muted ms-1">${xpath}</small></summary>
+          ${inner}
+        </details>
+        <button class="btn btn-sm btn-outline-primary btn-register flex-shrink-0" data-xpath="${xpath}" title="이 경로 전체를 모니터링 등록">등록</button>
+      </div>
+    </li>`;
+  }
+  return `<li class="mb-1">
+    <div class="d-flex align-items-center gap-2">
+      <span class="flex-grow-1 ps-2" title="${xpath}">${badge}${attrs}${text} <small class="text-muted ms-1">${xpath}</small></span>
+      <button class="btn btn-sm btn-outline-primary btn-register flex-shrink-0" data-xpath="${xpath}" title="이 경로 전체를 모니터링 등록">등록</button>
+    </div>
+  </li>`;
 }
 
 async function loadFileDetail() {
@@ -76,7 +89,7 @@ async function loadFileDetail() {
     treeContainer.innerHTML = '<span class="text-muted">로딩 중...</span>';
     try {
       const tree = await api(`/api/files/${fileId}/tree`);
-      treeContainer.innerHTML = `<ul class="tree-root ps-2">${renderTree(tree)}</ul>`;
+      treeContainer.innerHTML = `<ul class="tree-root ps-2 list-unstyled">${renderTree(tree)}</ul>`;
     } catch (e) {
       treeContainer.innerHTML = `<div class="alert alert-danger mb-0">${escapeHtml(
         e.message
@@ -104,6 +117,8 @@ function openRegisterModal(xpath) {
   }
   document.getElementById('reg-xpath').value = xpath;
   document.getElementById('reg-xpath-display').value = xpath;
+  // 힌트: 인덱스 없는 경로이므로 해당 태그 전체가 수집됩니다
+  document.getElementById('reg-xpath-display').title = '해당 경로의 모든 노드가 수집됩니다 (예: /server/unit → 모든 unit)';
   new bootstrap.Modal(document.getElementById('registerModal')).show();
 }
 
@@ -127,7 +142,7 @@ async function saveRegistration() {
     });
     bootstrap.Modal.getInstance(document.getElementById('registerModal')).hide();
     document.getElementById('reg-name').value = '';
-    showToast(`모니터링 등록 완료: ${name}`);
+    showToast(`모니터링 등록 완료: ${name} → ${xpath} (전체)`);
   } catch (e) {
     showToast(e.message, 'danger');
   }
@@ -136,8 +151,12 @@ async function saveRegistration() {
 serverSelect.addEventListener('change', loadFiles);
 fileSelect.addEventListener('change', loadFileDetail);
 treeContainer.addEventListener('click', (event) => {
-  const summary = event.target.closest('.tree-summary');
-  if (summary) openRegisterModal(summary.dataset.xpath);
+  const btn = event.target.closest('.btn-register');
+  if (btn) {
+    event.preventDefault();
+    event.stopPropagation();
+    openRegisterModal(btn.dataset.xpath);
+  }
 });
 document.getElementById('btn-register-save').addEventListener('click', saveRegistration);
 document.getElementById('btn-tree').addEventListener('click', () => {

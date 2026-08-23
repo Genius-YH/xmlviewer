@@ -39,10 +39,11 @@ def test_build_tree_json_basic_structure():
 def test_absolute_xpath_uses_one_based_index_per_tag_name():
     root = parse_bytes(SAMPLE)
     cpus = root.findall(".//metrics/cpu")
-    assert absolute_xpath(cpus[0]) == "/server/metrics[1]/cpu[1]"
-    assert absolute_xpath(cpus[1]) == "/server/metrics[1]/cpu[2]"
+    # 인덱스 없이 전체를 선택 — 두 cpu 모두 같은 경로
+    assert absolute_xpath(cpus[0]) == "/server/metrics/cpu"
+    assert absolute_xpath(cpus[1]) == "/server/metrics/cpu"
     status = root.find("status")
-    assert absolute_xpath(status) == "/server/status[1]"
+    assert absolute_xpath(status) == "/server/status"
 
 
 def test_tree_xpath_roundtrip_returns_same_node_text():

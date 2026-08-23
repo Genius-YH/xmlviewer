@@ -35,22 +35,16 @@ def _load(source: bytes | Path | str) -> bytes:
 
 
 def absolute_xpath(element: etree._Element) -> str:
-    """절대 XPath 생성(1-based). 루트는 /root, 그 외는 /ancestor/tag[n] 형식."""
+    """절대 XPath 생성 — 인덱스 없이 해당 노드 타입 전체를 선택.
+
+    예: /server/metrics/cpu  (모든 cpu를 수집, 특정 n번째가 아님)
+    트리에서 노드를 클릭해 등록하면 해당 경로에 속한 모든 Unit/Block을 수집한다.
+    """
     parts: list[str] = []
     node: Any = element
     while node is not None and isinstance(node.tag, str):
-        parent = node.getparent()
-        if parent is None:
-            parts.append(f"/{node.tag}")
-        else:
-            index = 1
-            for sibling in parent:
-                if isinstance(sibling.tag, str) and sibling.tag == node.tag:
-                    if sibling is node:
-                        break
-                    index += 1
-            parts.append(f"/{node.tag}[{index}]")
-        node = parent
+        parts.append(f"/{node.tag}")
+        node = node.getparent()
     return "".join(reversed(parts))
 
 
