@@ -52,25 +52,24 @@ function renderTree(node) {
     ? ` <span class="text-success">${escapeHtml(node.text)}</span>`
     : '';
   const inner = hasChildren
-    ? `<ul class="ps-3 list-unstyled">${node.children.map(renderTree).join('')}</ul>`
+    ? `<ul class="ps-4 list-unstyled border-start ms-2" style="border-color:#e0e6ff !important;">${node.children.map(renderTree).join('')}</ul>`
     : '';
-  const badge = `<span class="badge bg-label-primary">${node.tag}</span>`;
+  const badge = `<span class="badge bg-label-primary fs-6">${node.tag}</span>`;
   const xpath = escapeHtml(node.xpath);
+  const btn = `<button class="btn btn-register btn-outline-primary ms-2" data-xpath="${xpath}" title="이 경로(${xpath}) 전체를 모니터링 등록 — 모든 하위 Unit/Block 수집">등록</button>`;
   if (hasChildren) {
     return `<li class="mb-1">
-      <div class="d-flex align-items-center gap-2">
+      <div class="tree-row d-flex align-items-center">
         <details open class="flex-grow-1">
-          <summary class="tree-summary" title="${xpath}">${badge}${attrs}${text} <small class="text-muted ms-1">${xpath}</small></summary>
+          <summary class="tree-summary py-1" title="${xpath}">${badge}${attrs}${text} <small class="tree-xpath text-muted ms-1">${xpath}</small> ${btn}</summary>
           ${inner}
         </details>
-        <button class="btn btn-sm btn-outline-primary btn-register flex-shrink-0" data-xpath="${xpath}" title="이 경로 전체를 모니터링 등록">등록</button>
       </div>
     </li>`;
   }
   return `<li class="mb-1">
-    <div class="d-flex align-items-center gap-2">
-      <span class="flex-grow-1 ps-2" title="${xpath}">${badge}${attrs}${text} <small class="text-muted ms-1">${xpath}</small></span>
-      <button class="btn btn-sm btn-outline-primary btn-register flex-shrink-0" data-xpath="${xpath}" title="이 경로 전체를 모니터링 등록">등록</button>
+    <div class="tree-row d-flex align-items-center ps-1">
+      <span class="flex-grow-1 py-1" title="${xpath}">${badge}${attrs}${text} <small class="tree-xpath text-muted ms-1">${xpath}</small> ${btn}</span>
     </div>
   </li>`;
 }
