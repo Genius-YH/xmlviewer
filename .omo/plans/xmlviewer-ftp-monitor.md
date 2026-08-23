@@ -79,7 +79,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
 <!-- APPEND TASK BATCHES BELOW THIS LINE WITH edit/apply_patch - never rewrite the headers above. -->
 
 ### Wave 1 — 백엔드 기반
-- [ ] 1. 프로젝트 스캐폴딩 + DB 모델 + git init
+- [x] 1. 프로젝트 스캐폴딩 + DB 모델 + git init
   What to do / Must NOT do: `git init` 후 `backend/` 생성. uv로 pyproject 구성(fastapi, uvicorn[standard], sqlalchemy>=2, lxml, apscheduler, pydantic-settings; dev: pytest, httpx, pyftpdlib). `backend/app/{main.py,models.py,database.py,config.py}` 작성 — models.py에 FtpServer/XmlFile/MonitorItem/CollectedValue 4 테이블(Scope 스키마 그대로), startup 시 create_all. pytest 스모크(앱 import + db 파일 생성) 확보. Must NOT do: Alembic, 인증, 레포지토리 패턴 등 과잉 추상화
   Parallelization: Wave 1 | Blocked by: - | Blocks: 2,3
   References: Scope "Must have" Models 항목(본 계획서), FastAPI lifespan 문서(fastapi.tiangolo.com/advanced/events), SQLAlchemy 2.x declarative
@@ -87,7 +87,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios (name the exact tool + invocation): happy=`uv run pytest tests/test_smoke.py` 통과; failure=고의 실패 케이스로 pytest non-zero 확인 후 제거. Evidence .omo/evidence/task-1-xmlviewer-ftp-monitor.txt
   Commit: Y | feat(backend): scaffold fastapi app with sqlite models
 
-- [ ] 2. FTP 서비스(FTP+FTPS 수집기) + 테스트
+- [x] 2. FTP 서비스(FTP+FTPS 수집기) + 테스트
   What to do / Must NOT do: `backend/app/services/ftp_service.py` — connect(use_tls면 FTP_TLS), list_xml_files(.xml만 필터), download→`backend/data/xml/<server_id>/<remote_name>`(sha256 동일 시 skip), test_connection→(ok, message). 예외는 FtpError 래핑(한국어 메시지). 테스트: pyftpdlib로 localhost 실제 FTP 검증 + TLS는 mock으로 플래그 분기만 검증. Must NOT do: paramiko 등 SFTP 의존 추가, async 라우트에서 무방비 블로킹(def 라우트 또는 run_in_executor 사용)
   Parallelization: Wave 1 | Blocked by: 1 | Blocks: 4
   References: ftplib.FTP_TLS 파이썬 공식 문서, Scope FTP 서비스 항목, backend/app/models.py(1번 산출물)
@@ -95,7 +95,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios: happy=pyftpdlib fixture xml 다운로드→바이트 일치 단언; failure=잘못된 포트→FtpError 단언. Evidence .omo/evidence/task-2-xmlviewer-ftp-monitor.txt
   Commit: Y | feat(backend): ftp ftps collector service
 
-- [ ] 3. XML 서비스(안전 파싱·트리·XPath) + 테스트
+- [x] 3. XML 서비스(안전 파싱·트리·XPath) + 테스트
   What to do / Must NOT do: `backend/app/services/xml_service.py` — parse_bytes(lxml, 파서 옵션 resolve_entities=False/no_network=True/load_dtd=False), build_tree_json→{tag,attrs,text,xpath(절대 1-based `/root/item[2]` 형식),children}, pretty_print, evaluate_xpath→list[str](Element 결과는 text_content). 테스트에 XXE 차단 케이스(DOCTYPE+ENTITY)와 잘못된 XPath 에러 포함. Must NOT do: regex 기반 파싱, resolve_entities=True
   Parallelization: Wave 1 | Blocked by: 1 | Blocks: 4,5
   References: lxml.etree.XMLParser 문서, OWASP XXE guidance, Scope XML 서비스 항목
@@ -104,7 +104,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   Commit: Y | feat(backend): xxe-safe xml parse tree xpath service
 
 ### Wave 2 — 스케줄러 + API
-- [ ] 4. APScheduler 수집·모니터링 잡 + 테스트
+- [x] 4. APScheduler 수집·모니터링 잡 + 테스트
   What to do / Must NOT do: `backend/app/services/scheduler.py` — (a)전역 폴링 잡(poll_interval_seconds, 기본 300/env): active 서버 list→신규/변경(sha256) XmlFile 저장 (b)enabled MonitorItem별 IntervalJob(interval_seconds): 해당 서버 최신 XmlFile에서 evaluate_xpath→CollectedValue insert + last_value/last_checked_at 갱신. refresh_monitors()로 CRUD 반영 재등록. lifespan에서 시작/종료. 테스트: ftp_service monkeypatch + tmp sqlite, job 즉시 실행으로 시간가속. Must NOT do: 자체 스레드/무한루프 구현, 요청 핸들러 내 스케줄러 시작
   Parallelization: Wave 2 | Blocked by: 2,3 | Blocks: 5,9,10
   References: APScheduler 3.x BackgroundScheduler 문서, Scope 스케줄러 항목, services/* 시그니처
@@ -112,7 +112,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios: happy=monitor 등록→run once→last_value 갱신; failure=xpath 불일치→에러 없이 skip 로그 단언. Evidence .omo/evidence/task-4-xmlviewer-ftp-monitor.txt
   Commit: Y | feat(backend): apscheduler polling and monitoring jobs
 
-- [ ] 5. REST API 전면 + 스키마 + 테스트
+- [x] 5. REST API 전면 + 스키마 + 테스트
   What to do / Must NOT do: `backend/app/api/{servers,files,monitors}.py` + pydantic v2 schemas. servers: CRUD + POST {id}/test. files: ?server_id= 목록(fetched_at desc)/{id}/tree/{id}/raw(text/plain)/{id}/xpath?expr=. monitors: CRUD+PATCH enable 토글/{id}/values?limit|hours/servers/{id}/monitors/values(monitor별 시계열 배치). 서버 삭제 시 연관 CollectedValue cascade. 에러는 HTTPException 상세 메시지. response_model 명시 필수. Must NOT do: CORS 미들웨어 추가(동일 오리진), 인증
   Parallelization: Wave 2 | Blocked by: 1,2,3,4 | Blocks: 7,8,9
   References: FastAPI response_model 문서, Scope REST API 항목
@@ -121,7 +121,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   Commit: Y | feat(backend): full rest api for servers files monitors
 
 ### Wave 3 — Sneat 프론트엔드
-- [ ] 6. Sneat 템플릿 통합 + 공유 레이아웃 + 페이지 골격
+- [x] 6. Sneat 템플릿 통합 + 공유 레이아웃 + 페이지 골격
   What to do / Must NOT do: `git clone --depth 1 https://github.com/themeselection/sneat-html-admin-template-free /tmp/opencode/sneat`(실행 시작 시 확인, 실패 시 themeselection.com 무료 zip). src/assets(css/js/vendor/images/fonts)를 `frontend/assets/`로 복사, head/script 참조를 `/assets/...` 경로로 변환해 4페이지 공유 레이아웃 구성(각 페이지 인라인 중복 허용). 사이드바 내비: 대시보드(/), XML 뷰어(/viewer.html), FTP 설정(/ftp-settings.html), 차트(/charts.html) + 활성 표시. `frontend/{index,viewer,ftp-settings,charts}.html` 골격 생성, main.py에 StaticFiles(/assets)+FileResponse 라우트. Must NOT do: Vite/번들러 도입, jQuery 신규 코드, PRO 템플릿 요소, React판 시도
   Parallelization: Wave 3 선행 | Blocked by: -(5와 병렬 가능) | Blocks: 7,8,9
   References: sneat 리포 README·index.html(에셋 경로 실측), Scope Frontend 항목
@@ -129,7 +129,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios: happy=4페이지 각 200 + 내비 active 클래스 단언; failure=존재하지 않는 assets 경로 요청→404 확인(마운트 오타 조기 발견). Evidence .omo/evidence/task-6-xmlviewer-ftp-monitor.png
   Commit: Y | feat(frontend): integrate sneat template layout
 
-- [ ] 7. XML 뷰어 페이지
+- [x] 7. XML 뷰어 페이지
   What to do / Must NOT do: `frontend/viewer.html` + `frontend/js/viewer.js`(vanilla) — 서버 select(/api/servers)→파일 목록→선택 시 {id}/tree로 트리 렌더(ul/li 중첩, 접기 토글, 태그명+속성+텍스트 표시). 노드 클릭: (a)data-xpath 저장 (b)"모니터링 등록" 모달(Sneat modal)에 xpath 프리필, 이름·interval_seconds 입력→POST /api/monitors→SweetAlert 성공 토스트. "raw 보기" 탭={id}/raw pre 코드 블록. Must NOT do: innerHTML에 사용자 XML 문자열 직접 삽입(textContent/이스케이프 필수), React 도입
   Parallelization: Wave 3 | Blocked by: 5,6 | Blocks: 10 | Can parallelize with: 8,9
   References: api/files 엔드포인트 응답 스키마(backend/app/api/files.py), Sneat modal 컴포넌트 예제 페이지
@@ -137,7 +137,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios: happy=등록 후 대시보드 목록에 신규 행 표시; failure=xpath 없는 빈 파일 선택 시 에러 토스트. **10MB 초과 파일은 트리 렌더 대신 "파일이 큽니다 — raw 탭 이용" 안내 표시**. Evidence .omo/evidence/task-7-xmlviewer-ftp-monitor.png
   Commit: Y | feat(frontend): xml viewer with tree and monitor registration
 
-- [ ] 8. FTP 설정 페이지
+- [x] 8. FTP 설정 페이지
   What to do / Must NOT do: `frontend/ftp-settings.html` + js — 서버 카드/테이블 목록, 생성·수정 모달 폼(name/host/port/user/password/use_tls checkbox/remote_dir/active switch), 삭제 확인 모달, 각 서버 "연결 테스트" 버튼→POST test→ok/fail SweetAlert. 비밀번호는 마스킹(수정 시 빈 입력=유지 정책 API와 합의: PATCH에서 password null이면 미변경). Must NOT do: 평문 비번 화면 재표시, 인증 기능 추가
   Parallelization: Wave 3 | Blocked by: 5,6 | Blocks: 10 | Can parallelize with: 7,9
   References: api/servers 스키마(schemas.py), SneAT form layout 예제
@@ -145,7 +145,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   QA scenarios: happy=서버 생성→viewer/charts select에 반영; failure=test 실패 시 fail 토스트 단언. Evidence .omo/evidence/task-8-xmlviewer-ftp-monitor.png
   Commit: Y | feat(frontend): ftp server settings page
 
-- [ ] 9. 대시보드(표 중심) + 서버별 차트 페이지
+- [x] 9. 대시보드(표 중심) + 서버별 차트 페이지
   What to do / Must NOT do: `index.html` 대시보드: /api/monitors 표(항목명/서버/XPath/최근값/마지막 수집/enabled 스위치→PATCH 토글/"즉시 수집" 버튼). 새 값 폴링 리프레시(30s setInterval). `charts.html`: 서버 select→servers/{id}/monitors/values→ApexCharts line chart(monitor별 series, collected_at x축), 시간 범위 select(1h/6h/24h/7d). Must NOT do: websocket, 차트 라이브러리 추가 설치(Sneat 번들 apexcharts 사용)
   Parallelization: Wave 3 | Blocked by: 5,6 | Blocks: 10 | Can parallelize with: 7,8
   References: api/monitors values 응답 스키마, Sneat 번들 apexcharts 경로(frontend/assets/vendor/libs/apexcharts)
@@ -154,7 +154,7 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
   Commit: Y | feat(frontend): monitoring dashboard table and per-server charts
 
 ### Wave 4 — 마무리
-- [ ] 10. E2E 통합 검증 + README + 부팅 점검
+- [x] 10. E2E 통합 검증 + README + 부팅 점검
   What to do / Must NOT do: 로컬 pyftpdlib 데모 FTP(127.0.0.1, 샘플 xml 2개)를 띄우는 scripts/demo_ftp.py(dev 전용) 작성 → 실제 서버 등록→폴링→뷰어→모니터 등록→대시보드/차트까지 전체 플로우 수동 시나리오 자동화(Playwright 스크립트). README.md(실행법 `uv sync` 후 **`uv run uvicorn app.main:app --workers 1`** — 다중 워커 시 스케줄러 중복 실행되므로 1로 고정 명시, demo 흐름, 환경변수 poll_interval_seconds). `uv run pytest -q` 전체 green + 부팅 확인. Must NOT do: 운영 배포 설정(docker/systemd) 추가, README 이외 문서 남발
   Parallelization: Wave 4 | Blocked by: 7,8,9 | Blocks: F1~F4
   References: 전체 리포 구조, scripts/ 위치 관례(신규 생성)
@@ -164,10 +164,10 @@ Your next move: 계획 승인 후 "start work"로 실행 시작 (또는 고정�
 
 ## Final verification wave
 > Runs in parallel after ALL todos. ALL must APPROVE. Surface results and wait for the user's explicit okay before declaring complete.
-- [ ] F1. Plan compliance audit
-- [ ] F2. Code quality review
-- [ ] F3. Real manual QA
-- [ ] F4. Scope fidelity
+- [x] F1. Plan compliance audit
+- [x] F2. Code quality review
+- [x] F3. Real manual QA
+- [x] F4. Scope fidelity
 
 ## Commit strategy
 - Todo마다 1 커밋(위 각 todo의 Commit 라인 메시지 사용), conventional commits. git init은 Todo 1에서 수행.
