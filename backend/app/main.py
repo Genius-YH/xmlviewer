@@ -42,6 +42,9 @@ if FRONTEND_DIR.exists():
     assets = FRONTEND_DIR / "assets"
     if assets.exists():
         app.mount("/assets", StaticFiles(directory=assets), name="assets")
+    js_dir = FRONTEND_DIR / "js"
+    if js_dir.exists():
+        app.mount("/js", StaticFiles(directory=js_dir), name="js")
 
     for route, filename in _PAGES.items():
         page_path = FRONTEND_DIR / filename

@@ -1,0 +1,137 @@
+<!doctype html>
+
+<html lang="ko"
+  class="layout-menu-fixed layout-compact"
+  data-assets-path="/assets/"
+  data-template="vertical-menu-template-free">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>XML Viewer - FTP 설정</title>
+
+    <link rel="icon" type="image/x-icon" href="/assets/img/favicon/favicon.ico" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="/assets/vendor/fonts/iconify-icons.css" />
+    <link rel="stylesheet" href="/assets/vendor/css/core.css" />
+    <link rel="stylesheet" href="/assets/css/demo.css" />
+    <link rel="stylesheet" href="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.css" />
+
+    <script src="/assets/vendor/js/helpers.js"></script>
+    <script src="/assets/js/config.js"></script>
+  </head>
+  <body>
+    <div class="layout-wrapper layout-content-navbar">
+      <div class="layout-container">
+        <aside id="layout-menu" class="layout-menu menu-vertical menu bg-menu-theme">
+          <div class="app-brand demo">
+            <a href="/" class="app-brand-link">
+              <span class="app-brand-text demo menu-text fw-bold ms-2">XML Monitor</span>
+            </a>
+            <a href="javascript:void(0);" class="layout-menu-toggle menu-link text-large ms-auto">
+              <i class="bx bx-chevron-left d-block d-xl-none align-middle"></i>
+            </a>
+          </div>
+          <div class="menu-divider mt-0"></div>
+          <div class="menu-inner-shadow"></div>
+          <ul class="menu-inner py-1">
+            <li class="menu-item">
+              <a href="/" class="menu-link" data-page="dashboard">
+                <i class="menu-icon tf-icons bx bx-home-circle"></i>
+                <div class="text-truncate">대시보드</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="/viewer.html" class="menu-link" data-page="viewer">
+                <i class="menu-icon tf-icons bx bx-code-block"></i>
+                <div class="text-truncate">XML 뷰어</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="/ftp-settings.html" class="menu-link" data-page="ftp">
+                <i class="menu-icon tf-icons bx bx-server"></i>
+                <div class="text-truncate">FTP 설정</div>
+              </a>
+            </li>
+            <li class="menu-item">
+              <a href="/charts.html" class="menu-link" data-page="charts">
+                <i class="menu-icon tf-icons bx bx-bar-chart-alt-2"></i>
+                <div class="text-truncate">차트</div>
+              </a>
+            </li>
+          </ul>
+        </aside>
+
+        <div class="layout-page">
+          <nav class="layout-navbar container-xxl navbar navbar-expand-xl align-items-center px-0" id="layout-navbar">
+            <div class="layout-nav-container container-fluid flex-column align-items-stretch px-0">
+              <div class="navbar-nav-right d-flex align-items-center w-100" id="navbar-container">
+                <div class="layout-brand d-xl-none">
+                  <span class="fw-bold">XML Monitor</span>
+                </div>
+                <button class="navbar-toggler layout-menu-toggle d-xl-none ms-2" type="button">
+                  <i class="bx bx-menu fs-4"></i>
+                </button>
+                <h5 class="mb-0 ms-3 page-title">FTP 설정</h5>
+              </div>
+            </div>
+          </nav>
+
+          <div class="container-xxl flex-grow-1 container-p-y">
+<!-- PAGE_CONTENT_START -->
+<div class="card">
+  <div class="card-header d-flex justify-content-between align-items-center">
+    <h5 class="mb-0">FTP 서버 목록</h5>
+    <button id="btn-add-server" class="btn btn-primary btn-sm">+ 서버 추가</button>
+  </div>
+  <div class="table-responsive text-nowrap">
+    <table class="table" id="servers-table">
+      <thead><tr><th>이름</th><th>호스트</th><th>포트</th><th>TLS</th><th>원격 경로</th><th>활성</th><th>작업</th></tr></thead>
+      <tbody id="server-tbody"><tr><td colspan="7" class="text-muted">로딩 중...</td></tr></tbody>
+    </table>
+  </div>
+</div>
+<div class="modal fade" id="serverModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="server-modal-title">서버 추가</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <input type="hidden" id="srv-id" />
+      <div class="mb-3"><label class="form-label">이름 *</label><input class="form-control" id="srv-name" placeholder="예: 본사-수집기" /></div>
+      <div class="row">
+        <div class="col-md-8 mb-3"><label class="form-label">호스트 *</label><input class="form-control" id="srv-host" placeholder="ftp.example.com" /></div>
+        <div class="col-md-4 mb-3"><label class="form-label">포트</label><input type="number" class="form-control" id="srv-port" value="21" min="1" max="65535" /></div>
+      </div>
+      <div class="row">
+        <div class="col-md-6 mb-3"><label class="form-label">사용자</label><input class="form-control" id="srv-user" autocomplete="off" /></div>
+        <div class="col-md-6 mb-3"><label class="form-label">비밀번호</label><input type="password" class="form-control" id="srv-pass" autocomplete="new-password" placeholder="(수정 시 빈칸=유지)" /></div>
+      </div>
+      <div class="mb-3"><label class="form-label">원격 경로</label><input class="form-control" id="srv-dir" value="/" /></div>
+      <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="srv-tls" /><label class="form-check-label" for="srv-tls">FTPS 사용 (TLS)</label></div>
+      <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="srv-active" checked /><label class="form-check-label" for="srv-active">활성 (폴링 대상)</label></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline-secondary" data-bs-dismiss="modal">취소</button>
+      <button class="btn btn-primary" id="btn-server-save">저장</button>
+    </div>
+  </div></div>
+</div>
+<!-- PAGE_CONTENT_END -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast-container position-fixed top-0 end-0 p-3" id="toast-area"></div>
+
+    <script src="/assets/vendor/libs/jquery/jquery.js"></script>
+    <script src="/assets/vendor/libs/popper/popper.js"></script>
+    <script src="/assets/vendor/js/bootstrap.js"></script>
+    <script src="/assets/vendor/libs/perfect-scrollbar/perfect-scrollbar.js"></script>
+    <script src="/assets/vendor/js/menu.js"></script>
+    <script src="/assets/js/main.js"></script>
+    <script src="/js/app.js"></script>
+    <script src="/js/ftp-settings.js"></script>
+  </body>
+</html>
